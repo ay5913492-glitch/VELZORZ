@@ -7,7 +7,7 @@
 <style>
 :root{--red:#d71920;--ink:#111;--muted:#666;--line:#eee;--cream:#faf8f6}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
-a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}
 .top{background:#111;color:white;text-align:center;padding:9px 12px;font-size:12px;letter-spacing:1.5px}
 header{display:flex;align-items:center;justify-content:space-between;padding:20px 5%;border-bottom:1px solid var(--line);gap:20px}
 .logo{font-size:29px;font-weight:900;letter-spacing:3px}.logo span{color:var(--red)}
@@ -25,6 +25,7 @@ h1{font-size:clamp(38px,5vw,65px);line-height:.98;margin:18px 0;font-weight:900;
 .features{background:#111;color:white;padding:30px 5%;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}.features strong{display:block;margin-bottom:7px}.features span{color:#bbb;font-size:12px}
 footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap;color:#555;font-size:12px}footer strong{color:#111}.footer-links{display:flex;gap:18px;flex-wrap:wrap}
 .notice{font-size:11px;color:#777;margin:18px 5% 0}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.panel{background:#fff;width:min(440px,100%);padding:26px;border-radius:8px;box-shadow:0 15px 60px #0003}.panel h2{margin:0 0 8px}.panel p{color:#666;font-size:13px;line-height:1.5}.panel input{width:100%;padding:12px;border:1px solid #ccc;margin:8px 0 12px}.panel .btn{width:100%;margin:6px 0}.close{float:right;border:0;background:none;font-size:24px}.status{font-size:13px;min-height:20px;color:#b00020}.admin-area{display:none;padding:35px 5%;min-height:250px}.admin-area.show{display:block}.admin-area input{padding:10px;border:1px solid #ccc;margin:5px;max-width:100%}
 @media(max-width:800px){header{flex-wrap:wrap}nav{order:3;width:100%;overflow:auto;padding:8px 0}.hero{grid-template-columns:1fr}.hero-copy{padding:35px}.hero-art{height:260px}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.actions{margin-left:auto}}
 @media(max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:9px}.photo{height:145px}.product h3{font-size:13px}.btn{padding:9px 10px}.logo{font-size:24px}}
 </style>
@@ -32,27 +33,74 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 <body>
 <div class="top">WELCOME TO VELZORZ · COMFORT THAT FEELS LIKE HOME</div>
 <header>
-<a class="logo" href="#">VELZ<span>ORZ</span></a>
+<a class="logo" href="#home">VELZ<span>ORZ</span></a>
 <nav><a href="#home">HOME</a><a href="#bedsheets">BEDSHEETS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT</a></nav>
-<div class="actions"><a class="btn" href="#customer-login">CUSTOMER LOGIN</a><a class="btn red" href="#admin-login">ADMIN LOGIN</a></div>
+<div class="actions"><button class="btn" id="openCustomer">CUSTOMER LOGIN</button><button class="btn red" id="openAdmin">ADMIN LOGIN</button></div>
 </header>
 <main id="home">
-<section class="hero">
-<div class="hero-copy"><div class="eyebrow">SLEEP BETTER. LIVE BETTER.</div><h1>Make Every Night Feel Special.</h1><p>Discover bedsheets made to bring comfort, colour and a little extra beauty to your everyday home.</p><a class="btn red" href="#bedsheets">EXPLORE BEDSHEETS</a></div>
-<div class="hero-art" aria-label="Illustration of a neatly made bed"><div class="bed"></div></div>
-</section>
-<section class="section" id="bedsheets">
-<div class="section-head"><div><div class="eyebrow">OUR COLLECTION</div><h2>Bedsheets You'll Love</h2><div class="muted">A first look at the VELZORZ collection.</div></div><a class="btn" href="#contact">VIEW ALL</a></div>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">SLEEP BETTER. LIVE BETTER.</div><h1>Make Every Night Feel Special.</h1><p>Discover bedsheets made to bring comfort, colour and a little extra beauty to your everyday home.</p><a class="btn red" href="#bedsheets">EXPLORE BEDSHEETS</a></div><div class="hero-art" aria-label="Illustration of a neatly made bed"><div class="bed"></div></div></section>
+<section class="section" id="bedsheets"><div class="section-head"><div><div class="eyebrow">OUR COLLECTION</div><h2>Bedsheets You'll Love</h2><div class="muted">A first look at the VELZORZ collection.</div></div></div>
 <div class="grid">
-<article class="product"><div class="photo">🛏️</div><h3>Classic Comfort Bedsheet</h3><p>Soft-touch fabric · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
-<article class="product"><div class="photo">🛏️</div><h3>Everyday Cotton Bedsheet</h3><p>Breathable feel · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
-<article class="product"><div class="photo">🛏️</div><h3>Elegant Print Bedsheet</h3><p>Beautiful prints · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
-<article class="product"><div class="photo">🛏️</div><h3>Premium Style Bedsheet</h3><p>Premium look · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
-</div>
-<p class="notice">Demo catalogue: product names, fabric, prices, inventory and checkout are placeholders until the admin system is connected.</p>
-</section>
+<article class="product"><div class="photo">🛏️</div><h3>Classic Comfort Bedsheet</h3><p>Soft-touch fabric · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
+<article class="product"><div class="photo">🛏️</div><h3>Everyday Cotton Bedsheet</h3><p>Breathable feel · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
+<article class="product"><div class="photo">🛏️</div><h3>Elegant Print Bedsheet</h3><p>Beautiful prints · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
+<article class="product"><div class="photo">🛏️</div><h3>Premium Style Bedsheet</h3><p>Premium look · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
+</div><p class="notice">Catalogue, product prices and checkout will be connected to the store database in the next stage.</p></section>
 <section class="features" id="about"><div><strong>COMFORT FIRST</strong><span>Thoughtful bedding for everyday living</span></div><div><strong>WHOLESALE ENQUIRIES</strong><span>Contact us for bulk and business orders</span></div><div><strong>HERE TO HELP</strong><span>Support for your questions and orders</span></div></section>
 </main>
+<section class="admin-area" id="adminArea"><h2>VELZORZ Admin</h2><p id="signedInAs"></p><p>Admin sign-in is working. Product and store management will be added after the database is configured.</p><button class="btn red" id="logoutAdmin">LOG OUT</button></section>
 <footer id="contact"><div><strong class="logo">VELZ<span>ORZ</span></strong><p>Bedsheets & home comfort.</p></div><div class="footer-links"><a href="#faq">FAQ</a><a href="#returns">Return Policy</a><a href="#delivery">Delivery Policy</a><a href="#privacy">Privacy Policy</a><a href="#wholesale">Wholesale Enquiry</a></div><div>© 2026 VELZORZ. All rights reserved.</div></footer>
-</body>
-</html>
+
+<div class="modal" id="adminModal"><div class="panel"><button class="close" data-close="adminModal">×</button><h2>Admin Login</h2><p>Sign in with the authorized VELZORZ admin email.</p><input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username"><input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="btn red" id="adminSignIn">LOGIN</button><div class="status" id="adminStatus" aria-live="polite"></div></div></div>
+<div class="modal" id="customerModal"><div class="panel"><button class="close" data-close="customerModal">×</button><h2>Customer Login</h2><p>Enter your mobile number with country code. For India, use +91.</p><input id="customerPhone" type="tel" placeholder="+91 9876543210" autocomplete="tel"><div id="recaptcha-container"></div><button class="btn red" id="sendOtp">SEND OTP</button><input id="customerOtp" type="text" inputmode="numeric" placeholder="Enter 6-digit OTP" autocomplete="one-time-code"><button class="btn" id="verifyOtp">VERIFY OTP</button><div class="status" id="customerStatus" aria-live="polite"></div></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signInWithPhoneNumber, RecaptchaVerifier, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBhhBN3K3KX-JUaai_9aXO2S4Esc-dKew",
+  authDomain: "velzorz.firebaseapp.com",
+  projectId: "velzorz",
+  storageBucket: "velzorz.firebasestorage.app",
+  messagingSenderId: "663450433476",
+  appId: "1:663450433476:web:c7419b01afe9bd86981691",
+  measurementId: "G-BZWNYKKYWY"
+};
+const ADMIN_EMAIL = "rm1919785@gmail.com";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+let confirmationResult = null, recaptcha = null;
+function show(id){$(id).classList.add('show')}
+function hide(id){$(id).classList.remove('show')}
+$('openAdmin').addEventListener('click',()=>show('adminModal'));
+$('openCustomer').addEventListener('click',()=>show('customerModal'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide(b.dataset.close)));
+$('adminSignIn').addEventListener('click',async()=>{
+ const email=$('adminEmail').value.trim().toLowerCase(), password=$('adminPassword').value;
+ $('adminStatus').textContent='Signing in…';
+ if(email!==ADMIN_EMAIL){$('adminStatus').textContent='This email is not authorized as the VELZORZ admin.';return}
+ try{await signInWithEmailAndPassword(auth,email,password);hide('adminModal')}
+ catch(e){$('adminStatus').textContent=e.code==='auth/invalid-credential'?'Incorrect email or password. Create this admin user in Firebase Authentication first.':e.message}
+});
+$('sendOtp').addEventListener('click',async()=>{
+ const phone=$('customerPhone').value.trim(); $('customerStatus').textContent='Preparing OTP…';
+ try{
+  if(!recaptcha) recaptcha=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptcha);
+  $('customerStatus').textContent='OTP sent. Check your SMS.';
+ }catch(e){$('customerStatus').textContent=e.message; if(recaptcha){try{await recaptcha.clear()}catch{} recaptcha=null}}
+});
+$('verifyOtp').addEventListener('click',async()=>{
+ if(!confirmationResult){$('customerStatus').textContent='First request an OTP.';return}
+ try{await confirmationResult.confirm($('customerOtp').value.trim());$('customerStatus').textContent='Phone verified. You are signed in.';setTimeout(()=>hide('customerModal'),900)}
+ catch(e){$('customerStatus').textContent='OTP verification failed. Please check the code and try again.'}
+});
+$('logoutAdmin').addEventListener('click',()=>signOut(auth));
+onAuthStateChanged(auth,user=>{
+ const isAdmin=!!user && user.email?.toLowerCase()===ADMIN_EMAIL;
+ $('adminArea').classList.toggle('show',isAdmin);
+ if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
+});
+</script>
+</body></html>
