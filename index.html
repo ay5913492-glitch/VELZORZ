@@ -50,10 +50,10 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 </main>
 <section class="admin-area" id="adminArea">
 <h2>VELZORZ Admin Dashboard</h2><p id="signedInAs"></p>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0"><div class="panel" style="border:1px solid #eee;box-shadow:none"><h3 id="productFormTitle">Add a product</h3><input id="productName" placeholder="Product name"><input id="productCategory" placeholder="Category (e.g. Bedsheets)"><input id="productPrice" type="number" min="0" placeholder="Price in INR"><input id="productImage" type="url" placeholder="Product image URL (https://...)"><input id="productDescription" placeholder="Fabric / product details"><button class="btn red" id="saveProduct">SAVE PRODUCT</button><button class="btn" id="cancelEdit" style="display:none">CANCEL EDIT</button><div class="status" id="productStatus"></div></div></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0"><div class="panel" style="border:1px solid #eee;box-shadow:none"><h3 id="productFormTitle">Add a product</h3><input id="productName" placeholder="Product name"><input id="productCategory" placeholder="Category (e.g. Bedsheets)"><input id="productPrice" type="number" min="0" placeholder="Price in INR"><input id="productImage" type="url" placeholder="Product image URL (optional)"><label>Upload photo <input id="productImageFile" type="file" accept="image/*"></label><input id="productDescription" placeholder="Fabric / product details"><button class="btn red" id="saveProduct">SAVE PRODUCT</button><button class="btn" id="cancelEdit" style="display:none">CANCEL EDIT</button><div class="status" id="productStatus"></div></div></div>
 <h3>Store products</h3><div id="adminProducts" class="grid"></div>
 <div class="panel" style="border:1px solid #eee;box-shadow:none;margin:24px 0"><h3>Manage categories</h3><input id="newCategory" placeholder="New category name"><button class="btn red" id="addCategory">ADD CATEGORY</button><div id="categoryList" class="muted"></div><div class="status" id="categoryStatus"></div></div>
-<h3>Customer orders</h3><div id="adminOrders"></div>
+<div class="panel" style="width:100%;margin:24px 0"><h3>Store branding</h3><input id="brandName" placeholder="Store name"><input id="brandTagline" placeholder="Homepage headline"><input id="brandBanner" placeholder="Banner image URL"><label>Upload banner <input id="brandBannerFile" type="file" accept="image/*"></label><textarea id="brandAbout" placeholder="About store"></textarea><button class="btn red" id="saveBrand">SAVE BRANDING</button><div id="brandStatus" class="status"></div></div><h3>Customer orders</h3><div id="adminOrders"></div>
 <button class="btn red" id="logoutAdmin">LOG OUT</button>
 </section>
 <div class="modal" id="cartModal"><div class="panel"><button class="close" data-close="cartModal">×</button><h2>Your Cart</h2><div id="cartItems"></div><p id="cartTotal"></p><input id="orderName" placeholder="Your full name"><input id="orderAddress" placeholder="Delivery address"><input id="orderPhone" placeholder="Contact mobile number"><button class="btn red" id="placeOrder">PLACE ORDER</button><div class="status" id="cartStatus"></div></div></div>
@@ -65,7 +65,8 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signInWithPhoneNumber, RecaptchaVerifier, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBhhBN3K0frX-JUaai_9aXO2S4Esc-dKew",
   authDomain: "velzorz.firebaseapp.com",
@@ -79,8 +80,15 @@ const ADMIN_EMAIL = "rm1919785@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 const $ = id => document.getElementById(id);
 let confirmationResult = null, recaptcha = null, editingProductId = null, cart = [];
+async function uploadImage(file,folder){if(!file)return '';if(!file.type.startsWith('image/'))throw new Error('Choose an image file.');if(file.size>5*1024*1024)throw new Error('Image must be under 5 MB.');const p=folder+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const r=storageRef(storage,p);await uploadBytes(r,file);return getDownloadURL(r)}
+async function saveBrandValue(key,value){await setDoc(doc(db,'storeSettings',key),{value,updatedAt:serverTimestamp()})}
+$('saveBrand').addEventListener('click',async()=>{const s=$('brandStatus');s.textContent='Saving…';try{let banner=$('brandBanner').value.trim();if($('brandBannerFile').files[0])banner=await uploadImage($('brandBannerFile').files[0],'banners');const vals={brandName:$('brandName').value.trim(),tagline:$('brandTagline').value.trim(),bannerUrl:banner,about:$('brandAbout').value.trim()};for(const [k,v] of Object.entries(vals))await saveBrandValue(k,v);s.textContent='Brand settings saved.';applyBrand(vals)}catch(e){s.textContent='Error: '+e.message}});
+function applyBrand(v){if(v.brandName){document.querySelectorAll('.logo').forEach(x=>x.textContent=v.brandName);$('brandName').value=v.brandName}if(v.tagline){$('heroTitle').textContent=v.tagline;$('brandTagline').value=v.tagline}if(v.bannerUrl){$('heroArt').style.backgroundImage='url("'+v.bannerUrl+'")';$('heroArt').style.backgroundSize='cover';$('brandBanner').value=v.bannerUrl}if(v.about){$('footerAbout').textContent=v.about;$('brandAbout').value=v.about}}
+async function loadBrand(){try{const snap=await getDocs(collection(db,'storeSettings'));const v={};snap.docs.forEach(d=>v[d.id]=d.data().value);applyBrand({brandName:v.brandName,tagline:v.tagline,bannerUrl:v.bannerUrl,about:v.about})}catch(e){console.warn(e)}}
+
 async function loadStoreProducts(){
  const snap=await getDocs(collection(db,'products'));
  const grid=$('storeProducts'); if(!grid)return; grid.innerHTML='';
@@ -117,7 +125,7 @@ $('saveProduct').addEventListener('click',async()=>{
  if(!name||$('productPrice').value===''||!Number.isFinite(price)||price<0){$('productStatus').textContent='Enter a product name and valid price.';return}
  const data={name,price,category:$('productCategory').value.trim(),imageUrl:$('productImage').value.trim(),description:$('productDescription').value.trim(),updatedAt:serverTimestamp()};
  $('productStatus').textContent='Saving…';
- try{if(editingProductId) await updateDoc(doc(db,'products',editingProductId),data);else await addDoc(collection(db,'products'),{...data,createdAt:serverTimestamp()});$('productStatus').textContent='Product saved.';clearProductForm();await loadProducts()}
+ try{if($('productImageFile').files[0])data.imageUrl=await uploadImage($('productImageFile').files[0],'products');if(editingProductId) await updateDoc(doc(db,'products',editingProductId),data);else await addDoc(collection(db,'products'),{...data,createdAt:serverTimestamp()});$('productStatus').textContent='Product saved.';clearProductForm();await loadProducts()}
  catch(e){$('productStatus').textContent='Could not save product: '+e.message}
 });
 $('cancelEdit').addEventListener('click',clearProductForm);
@@ -148,10 +156,10 @@ $('verifyOtp').addEventListener('click',async()=>{
 });
 $('logoutAdmin').addEventListener('click',()=>signOut(auth));
 onAuthStateChanged(auth,user=>{
- loadStoreProducts().catch(()=>{});
+ loadStoreProducts().catch(()=>{});loadBrand().catch(()=>{});
  const isAdmin=!!user && user.email?.toLowerCase()===ADMIN_EMAIL;
  $('adminArea').classList.toggle('show',isAdmin);
- if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;loadProducts().catch(e=>$('productStatus').textContent='Database error: '+e.message);loadCategories().catch(()=>{});loadOrders().catch(e=>$('adminOrders').textContent='Could not load orders: '+e.message);window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
+ if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;loadBrand().catch(()=>{});loadProducts().catch(e=>$('productStatus').textContent='Database error: '+e.message);loadCategories().catch(()=>{});loadOrders().catch(e=>$('adminOrders').textContent='Could not load orders: '+e.message);window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
 });
 </script>
 </body></html>
