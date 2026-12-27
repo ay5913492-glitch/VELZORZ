@@ -48,7 +48,12 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 </div><p class="notice">Catalogue, product prices and checkout will be connected to the store database in the next stage.</p></section>
 <section class="features" id="about"><div><strong>COMFORT FIRST</strong><span>Thoughtful bedding for everyday living</span></div><div><strong>WHOLESALE ENQUIRIES</strong><span>Contact us for bulk and business orders</span></div><div><strong>HERE TO HELP</strong><span>Support for your questions and orders</span></div></section>
 </main>
-<section class="admin-area" id="adminArea"><h2>VELZORZ Admin</h2><p id="signedInAs"></p><p>Admin sign-in is working. Product and store management will be added after the database is configured.</p><button class="btn red" id="logoutAdmin">LOG OUT</button></section>
+<section class="admin-area" id="adminArea">
+<h2>VELZORZ Admin Dashboard</h2><p id="signedInAs"></p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0"><div class="panel" style="border:1px solid #eee;box-shadow:none"><h3 id="productFormTitle">Add a product</h3><input id="productName" placeholder="Product name"><input id="productCategory" placeholder="Category (e.g. Bedsheets)"><input id="productPrice" type="number" min="0" placeholder="Price in INR"><input id="productImage" type="url" placeholder="Product image URL (https://...)"><input id="productDescription" placeholder="Fabric / product details"><button class="btn red" id="saveProduct">SAVE PRODUCT</button><button class="btn" id="cancelEdit" style="display:none">CANCEL EDIT</button><div class="status" id="productStatus"></div></div></div>
+<h3>Store products</h3><div id="adminProducts" class="grid"></div>
+<button class="btn red" id="logoutAdmin">LOG OUT</button>
+</section>
 <footer id="contact"><div><strong class="logo">VELZ<span>ORZ</span></strong><p>Bedsheets & home comfort.</p></div><div class="footer-links"><a href="#faq">FAQ</a><a href="#returns">Return Policy</a><a href="#delivery">Delivery Policy</a><a href="#privacy">Privacy Policy</a><a href="#wholesale">Wholesale Enquiry</a></div><div>© 2026 VELZORZ. All rights reserved.</div></footer>
 
 <div class="modal" id="adminModal"><div class="panel"><button class="close" data-close="adminModal">×</button><h2>Admin Login</h2><p>Sign in with the authorized VELZORZ admin email.</p><input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username"><input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="btn red" id="adminSignIn">LOGIN</button><div class="status" id="adminStatus" aria-live="polite"></div></div></div>
@@ -57,6 +62,7 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signInWithPhoneNumber, RecaptchaVerifier, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBhhBN3K0frX-JUaai_9aXO2S4Esc-dKew",
   authDomain: "velzorz.firebaseapp.com",
@@ -69,8 +75,37 @@ const firebaseConfig = {
 const ADMIN_EMAIL = "rm1919785@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let confirmationResult = null, recaptcha = null;
+let confirmationResult = null, recaptcha = null, editingProductId = null;
+async function loadProducts(){
+ const snap=await getDocs(collection(db,'products'));
+ const items=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const grid=$('adminProducts');
+ grid.innerHTML='';
+ if(!items.length){grid.innerHTML='<p class="muted">No products yet. Add your first product above.</p>';return}
+ items.forEach(p=>{
+  const card=document.createElement('article');card.className='product';
+  const photo=document.createElement('div');photo.className='photo';
+  if(p.imageUrl){const img=document.createElement('img');img.src=p.imageUrl;img.alt=p.name||'Product';img.style='width:100%;height:100%;object-fit:cover';photo.appendChild(img)}else{photo.textContent='🛏️'}
+  const h=document.createElement('h3');h.textContent=p.name||'Untitled';
+  const desc=document.createElement('p');desc.textContent=p.description||p.category||'';
+  const price=document.createElement('div');price.className='price';price.textContent='₹'+(p.price??'—');
+  const edit=document.createElement('button');edit.className='btn';edit.textContent='EDIT';edit.onclick=()=>{editingProductId=p.id;$('productName').value=p.name||'';$('productCategory').value=p.category||'';$('productPrice').value=p.price??'';$('productImage').value=p.imageUrl||'';$('productDescription').value=p.description||'';$('productFormTitle').textContent='Edit product';$('saveProduct').textContent='UPDATE PRODUCT';$('cancelEdit').style.display='inline-block';window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})};
+  const del=document.createElement('button');del.className='btn';del.textContent='DELETE';del.style.marginLeft='8px';del.onclick=async()=>{if(confirm('Delete '+(p.name||'this product')+'?')){await deleteDoc(doc(db,'products',p.id));await loadProducts()}};
+  card.append(photo,h,desc,price,edit,del);grid.appendChild(card);
+ });
+}
+function clearProductForm(){editingProductId=null;['productName','productCategory','productPrice','productImage','productDescription'].forEach(id=>$(id).value='');$('productFormTitle').textContent='Add a product';$('saveProduct').textContent='SAVE PRODUCT';$('cancelEdit').style.display='none'}
+$('saveProduct').addEventListener('click',async()=>{
+ const name=$('productName').value.trim(),price=Number($('productPrice').value);
+ if(!name||$('productPrice').value===''||!Number.isFinite(price)||price<0){$('productStatus').textContent='Enter a product name and valid price.';return}
+ const data={name,price,category:$('productCategory').value.trim(),imageUrl:$('productImage').value.trim(),description:$('productDescription').value.trim(),updatedAt:serverTimestamp()};
+ $('productStatus').textContent='Saving…';
+ try{if(editingProductId) await updateDoc(doc(db,'products',editingProductId),data);else await addDoc(collection(db,'products'),{...data,createdAt:serverTimestamp()});$('productStatus').textContent='Product saved.';clearProductForm();await loadProducts()}
+ catch(e){$('productStatus').textContent='Could not save product: '+e.message}
+});
+$('cancelEdit').addEventListener('click',clearProductForm);
 function show(id){$(id).classList.add('show')}
 function hide(id){$(id).classList.remove('show')}
 $('openAdmin').addEventListener('click',()=>show('adminModal'));
@@ -100,7 +135,7 @@ $('logoutAdmin').addEventListener('click',()=>signOut(auth));
 onAuthStateChanged(auth,user=>{
  const isAdmin=!!user && user.email?.toLowerCase()===ADMIN_EMAIL;
  $('adminArea').classList.toggle('show',isAdmin);
- if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
+ if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;loadProducts().catch(e=>$('productStatus').textContent='Database error: '+e.message);window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
 });
 </script>
 </body></html>
