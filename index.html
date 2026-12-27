@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VELZORZ | Bedsheets & Home Comfort</title>
+<style>
+:root{--red:#d71920;--ink:#111;--muted:#666;--line:#eee;--cream:#faf8f6}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.top{background:#111;color:white;text-align:center;padding:9px 12px;font-size:12px;letter-spacing:1.5px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 5%;border-bottom:1px solid var(--line);gap:20px}
+.logo{font-size:29px;font-weight:900;letter-spacing:3px}.logo span{color:var(--red)}
+nav{display:flex;gap:24px;font-size:13px;font-weight:700}nav a:hover{color:var(--red)}
+.actions{display:flex;gap:10px}.btn{border:1px solid #111;background:#fff;padding:11px 16px;font-size:12px;font-weight:800}.btn.red{background:var(--red);border-color:var(--red);color:white}
+.hero{margin:24px 5% 55px;background:var(--cream);min-height:390px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;overflow:hidden}
+.hero-copy{padding:55px}.eyebrow{color:var(--red);font-weight:800;letter-spacing:3px;font-size:11px}
+h1{font-size:clamp(38px,5vw,65px);line-height:.98;margin:18px 0;font-weight:900;letter-spacing:-2px}.hero p{color:#555;line-height:1.7;max-width:440px}
+.hero-art{height:390px;background:linear-gradient(135deg,#e9d9d2,#c9aaa0);display:flex;align-items:center;justify-content:center;padding:25px}
+.bed{width:85%;height:68%;background:linear-gradient(145deg,#fff 0 38%,#c94b50 39% 42%,#f5e7e2 43%);border-radius:48% 48% 8px 8px;box-shadow:0 25px 45px #77564b55;transform:perspective(500px) rotateX(8deg);position:relative}
+.bed:before{content:"";position:absolute;top:8%;left:12%;width:34%;height:25%;background:#fff;border-radius:10px;box-shadow:150px 0 #fff}
+.section{padding:0 5% 60px}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px}.section h2{font-size:30px;margin:8px 0;font-weight:900}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.product{border:1px solid var(--line);padding-bottom:16px}.photo{height:210px;background:linear-gradient(135deg,#eee1da,#d2b6a8);display:grid;place-items:center;font-size:46px}.product:nth-child(2) .photo{background:linear-gradient(135deg,#e9e6dc,#b7c2b2)}.product:nth-child(3) .photo{background:linear-gradient(135deg,#eee5ed,#c5b1c7)}.product:nth-child(4) .photo{background:linear-gradient(135deg,#e8e4d9,#c9b68a)}
+.product h3{font-size:15px;margin:14px 14px 6px}.product p{margin:0 14px 12px;color:#666;font-size:12px}.price{margin:0 14px 14px;font-weight:900}.product button{margin-left:14px}
+.features{background:#111;color:white;padding:30px 5%;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}.features strong{display:block;margin-bottom:7px}.features span{color:#bbb;font-size:12px}
+footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap;color:#555;font-size:12px}footer strong{color:#111}.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+.notice{font-size:11px;color:#777;margin:18px 5% 0}
+@media(max-width:800px){header{flex-wrap:wrap}nav{order:3;width:100%;overflow:auto;padding:8px 0}.hero{grid-template-columns:1fr}.hero-copy{padding:35px}.hero-art{height:260px}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.actions{margin-left:auto}}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:9px}.photo{height:145px}.product h3{font-size:13px}.btn{padding:9px 10px}.logo{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="top">WELCOME TO VELZORZ · COMFORT THAT FEELS LIKE HOME</div>
+<header>
+<a class="logo" href="#">VELZ<span>ORZ</span></a>
+<nav><a href="#home">HOME</a><a href="#bedsheets">BEDSHEETS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT</a></nav>
+<div class="actions"><a class="btn" href="#customer-login">CUSTOMER LOGIN</a><a class="btn red" href="#admin-login">ADMIN LOGIN</a></div>
+</header>
+<main id="home">
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow">SLEEP BETTER. LIVE BETTER.</div><h1>Make Every Night Feel Special.</h1><p>Discover bedsheets made to bring comfort, colour and a little extra beauty to your everyday home.</p><a class="btn red" href="#bedsheets">EXPLORE BEDSHEETS</a></div>
+<div class="hero-art" aria-label="Illustration of a neatly made bed"><div class="bed"></div></div>
+</section>
+<section class="section" id="bedsheets">
+<div class="section-head"><div><div class="eyebrow">OUR COLLECTION</div><h2>Bedsheets You'll Love</h2><div class="muted">A first look at the VELZORZ collection.</div></div><a class="btn" href="#contact">VIEW ALL</a></div>
+<div class="grid">
+<article class="product"><div class="photo">🛏️</div><h3>Classic Comfort Bedsheet</h3><p>Soft-touch fabric · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
+<article class="product"><div class="photo">🛏️</div><h3>Everyday Cotton Bedsheet</h3><p>Breathable feel · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
+<article class="product"><div class="photo">🛏️</div><h3>Elegant Print Bedsheet</h3><p>Beautiful prints · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
+<article class="product"><div class="photo">🛏️</div><h3>Premium Style Bedsheet</h3><p>Premium look · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Product catalogue and checkout will be enabled after store setup.')">VIEW PRODUCT</button></article>
+</div>
+<p class="notice">Demo catalogue: product names, fabric, prices, inventory and checkout are placeholders until the admin system is connected.</p>
+</section>
+<section class="features" id="about"><div><strong>COMFORT FIRST</strong><span>Thoughtful bedding for everyday living</span></div><div><strong>WHOLESALE ENQUIRIES</strong><span>Contact us for bulk and business orders</span></div><div><strong>HERE TO HELP</strong><span>Support for your questions and orders</span></div></section>
+</main>
+<footer id="contact"><div><strong class="logo">VELZ<span>ORZ</span></strong><p>Bedsheets & home comfort.</p></div><div class="footer-links"><a href="#faq">FAQ</a><a href="#returns">Return Policy</a><a href="#delivery">Delivery Policy</a><a href="#privacy">Privacy Policy</a><a href="#wholesale">Wholesale Enquiry</a></div><div>© 2026 VELZORZ. All rights reserved.</div></footer>
+</body>
+</html>
