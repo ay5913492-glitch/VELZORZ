@@ -35,12 +35,12 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 <header>
 <a class="logo" href="#home">VELZ<span>ORZ</span></a>
 <nav><a href="#home">HOME</a><a href="#bedsheets">BEDSHEETS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT</a></nav>
-<div class="actions"><button class="btn" id="openCustomer">CUSTOMER LOGIN</button><button class="btn red" id="openAdmin">ADMIN LOGIN</button></div>
+<div class="actions"><button class="btn" id="openCart">CART (<span id="cartCount">0</span>)</button><button class="btn" id="openCustomer">CUSTOMER LOGIN</button><button class="btn red" id="openAdmin">ADMIN LOGIN</button></div>
 </header>
 <main id="home">
 <section class="hero"><div class="hero-copy"><div class="eyebrow">SLEEP BETTER. LIVE BETTER.</div><h1>Make Every Night Feel Special.</h1><p>Discover bedsheets made to bring comfort, colour and a little extra beauty to your everyday home.</p><a class="btn red" href="#bedsheets">EXPLORE BEDSHEETS</a></div><div class="hero-art" aria-label="Illustration of a neatly made bed"><div class="bed"></div></div></section>
 <section class="section" id="bedsheets"><div class="section-head"><div><div class="eyebrow">OUR COLLECTION</div><h2>Bedsheets You'll Love</h2><div class="muted">A first look at the VELZORZ collection.</div></div></div>
-<div class="grid">
+<div class="grid" id="storeProducts">
 <article class="product"><div class="photo">🛏️</div><h3>Classic Comfort Bedsheet</h3><p>Soft-touch fabric · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
 <article class="product"><div class="photo">🛏️</div><h3>Everyday Cotton Bedsheet</h3><p>Breathable feel · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
 <article class="product"><div class="photo">🛏️</div><h3>Elegant Print Bedsheet</h3><p>Beautiful prints · Double bed</p><div class="price">Price coming soon</div><button class="btn" onclick="alert('Online ordering will be enabled after store setup.')">VIEW PRODUCT</button></article>
@@ -52,8 +52,11 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 <h2>VELZORZ Admin Dashboard</h2><p id="signedInAs"></p>
 <div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0"><div class="panel" style="border:1px solid #eee;box-shadow:none"><h3 id="productFormTitle">Add a product</h3><input id="productName" placeholder="Product name"><input id="productCategory" placeholder="Category (e.g. Bedsheets)"><input id="productPrice" type="number" min="0" placeholder="Price in INR"><input id="productImage" type="url" placeholder="Product image URL (https://...)"><input id="productDescription" placeholder="Fabric / product details"><button class="btn red" id="saveProduct">SAVE PRODUCT</button><button class="btn" id="cancelEdit" style="display:none">CANCEL EDIT</button><div class="status" id="productStatus"></div></div></div>
 <h3>Store products</h3><div id="adminProducts" class="grid"></div>
+<div class="panel" style="border:1px solid #eee;box-shadow:none;margin:24px 0"><h3>Manage categories</h3><input id="newCategory" placeholder="New category name"><button class="btn red" id="addCategory">ADD CATEGORY</button><div id="categoryList" class="muted"></div><div class="status" id="categoryStatus"></div></div>
+<h3>Customer orders</h3><div id="adminOrders"></div>
 <button class="btn red" id="logoutAdmin">LOG OUT</button>
 </section>
+<div class="modal" id="cartModal"><div class="panel"><button class="close" data-close="cartModal">×</button><h2>Your Cart</h2><div id="cartItems"></div><p id="cartTotal"></p><input id="orderName" placeholder="Your full name"><input id="orderAddress" placeholder="Delivery address"><input id="orderPhone" placeholder="Contact mobile number"><button class="btn red" id="placeOrder">PLACE ORDER</button><div class="status" id="cartStatus"></div></div></div>
 <footer id="contact"><div><strong class="logo">VELZ<span>ORZ</span></strong><p>Bedsheets & home comfort.</p></div><div class="footer-links"><a href="#faq">FAQ</a><a href="#returns">Return Policy</a><a href="#delivery">Delivery Policy</a><a href="#privacy">Privacy Policy</a><a href="#wholesale">Wholesale Enquiry</a></div><div>© 2026 VELZORZ. All rights reserved.</div></footer>
 
 <div class="modal" id="adminModal"><div class="panel"><button class="close" data-close="adminModal">×</button><h2>Admin Login</h2><p>Sign in with the authorized VELZORZ admin email.</p><input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username"><input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="btn red" id="adminSignIn">LOGIN</button><div class="status" id="adminStatus" aria-live="polite"></div></div></div>
@@ -77,7 +80,19 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let confirmationResult = null, recaptcha = null, editingProductId = null;
+let confirmationResult = null, recaptcha = null, editingProductId = null, cart = [];
+async function loadStoreProducts(){
+ const snap=await getDocs(collection(db,'products'));
+ const grid=$('storeProducts'); if(!grid)return; grid.innerHTML='';
+ snap.docs.forEach(d=>{const p={id:d.id,...d.data()};const card=document.createElement('article');card.className='product';const photo=document.createElement('div');photo.className='photo';if(p.imageUrl){const img=document.createElement('img');img.src=p.imageUrl;img.alt=p.name||'Bedsheet';img.style='width:100%;height:100%;object-fit:cover';photo.appendChild(img)}else photo.textContent='🛏️';const h=document.createElement('h3');h.textContent=p.name||'Product';const desc=document.createElement('p');desc.textContent=p.description||p.category||'';const price=document.createElement('div');price.className='price';price.textContent='₹'+(p.price??'—');const add=document.createElement('button');add.className='btn red';add.textContent='ADD TO CART';add.onclick=()=>{cart.push({id:p.id,name:p.name||'Product',price:Number(p.price)||0,imageUrl:p.imageUrl||''});$('cartCount').textContent=cart.length};card.append(photo,h,desc,price,add);grid.appendChild(card)});
+ if(!snap.size)grid.innerHTML='<p class="muted">Our collection is being updated. Please check back soon.</p>';
+}
+function renderCart(){const box=$('cartItems');box.innerHTML='';let total=0;cart.forEach((p,i)=>{total+=p.price;const row=document.createElement('p');row.textContent=p.name+' — ₹'+p.price+' ';const remove=document.createElement('button');remove.className='btn';remove.textContent='REMOVE';remove.onclick=()=>{cart.splice(i,1);$('cartCount').textContent=cart.length;renderCart()};row.appendChild(remove);box.appendChild(row)});$('cartTotal').textContent='Total: ₹'+total;$('cartCount').textContent=cart.length}
+$('openCart').addEventListener('click',()=>{renderCart();show('cartModal')});
+$('placeOrder').addEventListener('click',async()=>{const user=auth.currentUser;if(!user){$('cartStatus').textContent='Please sign in with your mobile number first.';return}if(!cart.length){$('cartStatus').textContent='Your cart is empty.';return}const name=$('orderName').value.trim(),address=$('orderAddress').value.trim(),phone=$('orderPhone').value.trim();if(!name||!address||!phone){$('cartStatus').textContent='Please fill in your name, delivery address and phone.';return}const total=cart.reduce((s,p)=>s+p.price,0);$('cartStatus').textContent='Placing order…';try{await addDoc(collection(db,'orders'),{customerUid:user.uid,customerPhone:user.phoneNumber||phone,customerName:name,address,items:cart.map(p=>({productId:p.id,name:p.name,price:p.price})),total,status:'New',createdAt:serverTimestamp()});cart=[];renderCart();$('cartStatus').textContent='Order placed successfully! Our team will contact you.'}catch(e){$('cartStatus').textContent='Order could not be placed: '+e.message}});
+async function loadOrders(){const snap=await getDocs(collection(db,'orders'));const box=$('adminOrders');box.innerHTML='';if(!snap.size){box.textContent='No orders yet.';return}snap.docs.forEach(d=>{const o=d.data();const card=document.createElement('div');card.className='panel';card.style='width:100%;margin:8px 0;box-shadow:none;border:1px solid #eee';const h=document.createElement('strong');h.textContent=(o.customerName||'Customer')+' — ₹'+(o.total||0)+' — '+(o.status||'New');const p=document.createElement('p');p.textContent=(o.customerPhone||'')+' | '+(o.address||'');const items=document.createElement('p');items.textContent=(o.items||[]).map(x=>x.name).join(', ');card.append(h,p,items);box.appendChild(card)})}
+async function loadCategories(){const snap=await getDocs(collection(db,'categories'));const box=$('categoryList');box.innerHTML='';snap.docs.forEach(d=>{const span=document.createElement('span');span.textContent=d.data().name+'  ';box.appendChild(span)})}
+$('addCategory').addEventListener('click',async()=>{const name=$('newCategory').value.trim();if(!name)return;$('categoryStatus').textContent='Saving…';try{await addDoc(collection(db,'categories'),{name,createdAt:serverTimestamp()});$('newCategory').value='';$('categoryStatus').textContent='Category added.';await loadCategories()}catch(e){$('categoryStatus').textContent=e.message}});
 async function loadProducts(){
  const snap=await getDocs(collection(db,'products'));
  const items=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -133,9 +148,10 @@ $('verifyOtp').addEventListener('click',async()=>{
 });
 $('logoutAdmin').addEventListener('click',()=>signOut(auth));
 onAuthStateChanged(auth,user=>{
+ loadStoreProducts().catch(()=>{});
  const isAdmin=!!user && user.email?.toLowerCase()===ADMIN_EMAIL;
  $('adminArea').classList.toggle('show',isAdmin);
- if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;loadProducts().catch(e=>$('productStatus').textContent='Database error: '+e.message);window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
+ if(isAdmin){$('signedInAs').textContent='Signed in as '+user.email;loadProducts().catch(e=>$('productStatus').textContent='Database error: '+e.message);loadCategories().catch(()=>{});loadOrders().catch(e=>$('adminOrders').textContent='Could not load orders: '+e.message);window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})}
 });
 </script>
 </body></html>
