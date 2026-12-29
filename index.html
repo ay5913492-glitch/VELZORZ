@@ -120,13 +120,58 @@ async function loadProducts(){
  });
 }
 function clearProductForm(){editingProductId=null;['productName','productCategory','productPrice','productImage','productDescription'].forEach(id=>$(id).value='');$('productFormTitle').textContent='Add a product';$('saveProduct').textContent='SAVE PRODUCT';$('cancelEdit').style.display='none'}
-$('saveProduct').addEventListener('click',async()=>{
- const name=$('productName').value.trim(),price=Number($('productPrice').value);
- if(!name||$('productPrice').value===''||!Number.isFinite(price)||price<0){$('productStatus').textContent='Enter a product name and valid price.';return}
- const data={name,price,category:$('productCategory').value.trim(),imageUrl:$('productImage').value.trim(),description:$('productDescription').value.trim(),updatedAt:serverTimestamp()};
- $('productStatus').textContent='Saving…';
- try{if($('productImageFile').files[0])data.imageUrl=await uploadImage($('productImageFile').files[0],'products');if(editingProductId) await updateDoc(doc(db,'products',editingProductId),data);else await addDoc(collection(db,'products'),{...data,createdAt:serverTimestamp()});$('productStatus').textContent='Product saved.';clearProductForm();await loadProducts()}
- catch(e){$('productStatus').textContent='Could not save product: '+e.message}
+$('saveProduct').addEventListener('click', async () => {
+  const name = $('productName').value.trim();
+  const priceText = $('productPrice').value.trim();
+  const price = Number(priceText);
+  const status = $('productStatus');
+  const saveButton = $('saveProduct');
+
+  if (!name || priceText === '' || !Number.isFinite(price) || price < 0) {
+    status.textContent = 'Enter a product name and a valid price.';
+    return;
+  }
+
+  const data = {
+    name,
+    price,
+    category: $('productCategory').value.trim(),
+    imageUrl: $('productImage').value.trim(),
+    description: $('productDescription').value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  saveButton.disabled = true;
+  saveButton.textContent = 'SAVING...';
+  status.textContent = 'Saving product...';
+
+  try {
+    const imageFile = $('productImageFile').files[0];
+    if (imageFile) {
+      data.imageUrl = await uploadImage(imageFile, 'products');
+    }
+
+    if (editingProductId) {
+      await updateDoc(doc(db, 'products', editingProductId), data);
+    } else {
+      await addDoc(collection(db, 'products'), {
+        ...data,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    status.textContent = 'Product saved successfully.';
+    clearProductForm();
+    $('productImageFile').value = '';
+    await loadProducts();
+    await loadStoreProducts();
+  } catch (error) {
+    console.error('Product save failed:', error);
+    status.textContent = 'Save failed: ' + (error.code ? error.code + ' — ' : '') + error.message;
+  } finally {
+    saveButton.disabled = false;
+    if (!editingProductId) saveButton.textContent = 'SAVE PRODUCT';
+  }
 });
 $('cancelEdit').addEventListener('click',clearProductForm);
 function show(id){$(id).classList.add('show')}
