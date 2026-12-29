@@ -66,7 +66,7 @@ footer{padding:38px 5%;display:flex;justify-content:space-between;gap:25px;flex-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signInWithPhoneNumber, RecaptchaVerifier, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { initializeFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBhhBN3K0frX-JUaai_9aXO2S4Esc-dKew",
   authDomain: "velzorz.firebaseapp.com",
@@ -79,7 +79,7 @@ const firebaseConfig = {
 const ADMIN_EMAIL = "rm1919785@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 const storage = getStorage(app);
 const $ = id => document.getElementById(id);
 let confirmationResult = null, recaptcha = null, editingProductId = null, cart = [];
