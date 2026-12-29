@@ -115,7 +115,7 @@ async function loadProducts(){
   const desc=document.createElement('p');desc.textContent=p.description||p.category||'';
   const price=document.createElement('div');price.className='price';price.textContent='₹'+(p.price??'—');
   const edit=document.createElement('button');edit.className='btn';edit.textContent='EDIT';edit.onclick=()=>{editingProductId=p.id;$('productName').value=p.name||'';$('productCategory').value=p.category||'';$('productPrice').value=p.price??'';$('productImage').value=p.imageUrl||'';$('productDescription').value=p.description||'';$('productFormTitle').textContent='Edit product';$('saveProduct').textContent='UPDATE PRODUCT';$('cancelEdit').style.display='inline-block';window.scrollTo({top:$('adminArea').offsetTop,behavior:'smooth'})};
-  const del=document.createElement('button');del.className='btn';del.textContent='DELETE';del.style.marginLeft='8px';del.onclick=async()=>{if(confirm('Delete '+(p.name||'this product')+'?')){await deleteDoc(doc(db,'products',p.id));await loadProducts()}};
+  const del=document.createElement('button');del.className='btn';del.textContent='DELETE';del.style.marginLeft='8px';del.onclick=async()=>{if(!confirm('Delete '+(p.name||'this product')+'?'))return;del.disabled=true;del.textContent='DELETING...';try{await deleteDoc(doc(db,'products',p.id));$('productStatus').textContent='Product deleted successfully.';await loadProducts();await loadStoreProducts()}catch(error){console.error('Product delete failed:',error);$('productStatus').textContent='Delete failed: '+(error.code?error.code+' — ':'')+error.message;del.disabled=false;del.textContent='DELETE'}};
   card.append(photo,h,desc,price,edit,del);grid.appendChild(card);
  });
 }
@@ -163,14 +163,20 @@ $('saveProduct').addEventListener('click', async () => {
     status.textContent = 'Product saved successfully.';
     clearProductForm();
     $('productImageFile').value = '';
-    await loadProducts();
-    await loadStoreProducts();
+    saveButton.disabled = false;
+    saveButton.textContent = 'SAVE PRODUCT';
+    try {
+      await Promise.all([loadProducts(), loadStoreProducts()]);
+    } catch (refreshError) {
+      console.error('Product refresh failed:', refreshError);
+      status.textContent = 'Product saved. Refresh failed: ' + refreshError.message;
+    }
   } catch (error) {
     console.error('Product save failed:', error);
     status.textContent = 'Save failed: ' + (error.code ? error.code + ' — ' : '') + error.message;
   } finally {
     saveButton.disabled = false;
-    if (!editingProductId) saveButton.textContent = 'SAVE PRODUCT';
+    saveButton.textContent = 'SAVE PRODUCT';
   }
 });
 $('cancelEdit').addEventListener('click',clearProductForm);
