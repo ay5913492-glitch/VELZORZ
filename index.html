@@ -79,7 +79,7 @@ const firebaseConfig = {
 const ADMIN_EMAIL = "rm1919785@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 const storage = getStorage(app);
 const $ = id => document.getElementById(id);
 let confirmationResult = null, recaptcha = null, editingProductId = null, cart = [];
